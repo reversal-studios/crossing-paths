@@ -5,14 +5,15 @@ import com.logandhillon.fptgame.networking.GameNetwork.PacketType;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import com.logandhillon.fptgame.scene.DynamicLevelScene;
-import com.logandhillon.fptgame.scene.LevelScene;
 import com.logandhillon.fptgame.scene.menu.LobbyGameContent;
 import com.logandhillon.fptgame.scene.menu.MenuHandler;
 import com.logandhillon.logangamelib.api.platform.Dispatcher;
 import com.logandhillon.logangamelib.io.FramedPacket;
 import com.logandhillon.logangamelib.io.PacketWriter;
+import lombok.NonNull;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
+import org.jspecify.annotations.Nullable;
 
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -21,7 +22,7 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import static com.logandhillon.fptgame.networking.GameNetwork.PacketType.*;
+import static com.logandhillon.fptgame.networking.GameNetwork.PACKETS;
 
 /**
  * A game client handles all outgoing communications to the {@link GameServer} via a valid network connection.
@@ -83,7 +84,7 @@ public class GameClient {
 
         // ask to connect
         LOG.info("Asking to connect as '{}'", name);
-        out.send(new FramedPacket(PacketType.CLT_REQ_CONN, ProtoBuilder.player(name)));
+        sendToServer(PacketType.CLT_REQ_CONN, ProtoBuilder.player(name));
 
         new Thread(this::readLoop, "Client-ReadLoop").start();
     }
@@ -110,7 +111,7 @@ public class GameClient {
                 }
                 byte[] data = new byte[length];
                 in.readFully(data);
-                parseResponse(FramedPacket.deserialize(data));
+                parseResponse(PACKETS.parse(data));
             }
         } catch (IOException ignored) {
         }
@@ -121,7 +122,7 @@ public class GameClient {
      *
      * @param packet the deserialized packet from the server
      */
-    private void parseResponse(FramedPacket packet) throws IOException {
+    private void parseResponse(FramedPacket<PacketType> packet) throws IOException {
         if (packet == null) return;
 
         LOG.debug("Received {} from SERVER", packet.type());
@@ -133,7 +134,7 @@ public class GameClient {
                     isRegistered = true;
                 }
 
-                var data = PlayerProto.Lobby.parseFrom(packet.payload());
+                PlayerProto.Lobby data = PACKETS.decode(packet);
 
                 uiDispatcher.execute(() -> {
                     Optional<MenuHandler> menu = game.getActiveScene(MenuHandler.class);
@@ -158,7 +159,7 @@ public class GameClient {
             }
             case SRV_GAME_STARTING -> {
                 LOG.info("Server has announced that the game is starting");
-                startGame(LevelProto.LevelData.parseFrom(packet.payload()));
+                startGame(PACKETS.decode(packet));
             }
             case SRV_SHUTDOWN -> {
                 // going to the main menu will shut down the client
@@ -167,19 +168,6 @@ public class GameClient {
             }
             default -> GameNetwork.handleCommonPacket(packet, queuedPeerMovements, uiDispatcher, game);
         }
-    }
-
-    /**
-     * Sends a packet to the connected server.
-     *
-     * @param pkt the packet to send
-     *
-     * @throws IllegalStateException if the {@link PacketWriter} is null (i.e. client not connected)
-     */
-    public void sendServer(FramedPacket pkt) {
-        if (out == null)
-            throw new IllegalStateException("Cannot send packets from null PacketWriter; is the client connected?");
-        out.send(pkt);
     }
 
     /**
@@ -194,6 +182,11 @@ public class GameClient {
         });
     }
 
+    public <T> void sendToServer(@NonNull PacketType type, @Nullable T data) {
+        if (socket == null || socket.isClosed()) return;
+        out.send(PACKETS.encode(type, data));
+    }
+
     /**
      * Terminates the active connection with the server
      *
@@ -203,7 +196,7 @@ public class GameClient {
         if (socket != null && !socket.isClosed()) {
             if (out != null) {
                 LOG.info("Active connection to peer, sending CLT_DISCONNECT");
-                sendServer(new FramedPacket(PacketType.CLT_DISCONNECT));
+                sendToServer(PacketType.CLT_DISCONNECT, null);
             }
 
             LOG.info("Closing connection to server");

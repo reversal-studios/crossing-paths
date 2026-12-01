@@ -2,10 +2,13 @@ package com.logandhillon.fptgame.entity.player;
 
 import com.logandhillon.fptgame.GameHandler;
 import com.logandhillon.fptgame.networking.GameClient;
+import com.logandhillon.fptgame.networking.GameNetwork.PacketType;
 import com.logandhillon.fptgame.networking.GameServer;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
+import lombok.NonNull;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Network player movement listener, which listens for movements and uses an abstract {@link Communicator} to send them
@@ -20,14 +23,18 @@ public class PlayerInputSender {
 
     /**
      * Creates a new input sender based on the {@link GameHandler.NetworkRole} available in the {@link GameHandler}
+     *
+     * @throws IllegalStateException if game handler is not assigned client nor server responsibility
+     * @see GameServer#sendToClient
+     * @see GameClient#sendToServer
      */
     public PlayerInputSender() {
         if (GameHandler.getNetworkRole() == GameHandler.NetworkRole.SERVER) {
             LOG.info("Creating communicator as server");
-            this.communicator = GameHandler.getServer()::broadcast;
+            this.communicator = GameHandler.getServer()::sendToClient;
         } else if (GameHandler.getNetworkRole() == GameHandler.NetworkRole.CLIENT) {
             LOG.info("Creating communicator as client");
-            this.communicator = GameHandler.getClient()::sendServer;
+            this.communicator = GameHandler.getClient()::sendToServer;
         } else {
             throw new IllegalStateException(
                     "GameHandler is neither SERVER nor CLIENT, cannot create PlayerInputSender");
@@ -38,7 +45,7 @@ public class PlayerInputSender {
      * Sends a jump packet to the {@link Communicator}
      */
     public void onJump() {
-        communicator.send(new FramedPacket(PacketType.COM_JUMP));
+        communicator.send(PacketType.COM_JUMP, null);
     }
 
     /**
@@ -46,15 +53,16 @@ public class PlayerInputSender {
      * {@link com.logandhillon.fptgame.networking.proto.PlayerProto.PlayerMovementData} (positions, velocities, etc.)
      */
     public void onMove(int direction, float x, float y, float vx, float vy) {
-        communicator.send(new FramedPacket(switch (direction) {
-            case -1 -> PacketType.COM_MOVE_L;
-            case 0 -> PacketType.COM_STOP_MOVING;
-            case 1 -> PacketType.COM_MOVE_R;
-            default -> throw new IllegalStateException("Illegal direction: " + direction);
-        }, PlayerProto.PlayerMovementData.newBuilder()
-                                         .setX(x).setY(y)
-                                         .setVx(vx).setVy(vy)
-                                         .build()));
+        communicator.send(
+                switch (direction) {
+                    case -1 -> PacketType.COM_MOVE_L;
+                    case 0 -> PacketType.COM_STOP_MOVING;
+                    case 1 -> PacketType.COM_MOVE_R;
+                    default -> throw new IllegalStateException("Illegal direction: " + direction);
+                }, PlayerProto.PlayerMovementData.newBuilder()
+                                                 .setX(x).setY(y)
+                                                 .setVx(vx).setVy(vy)
+                                                 .build());
     }
 
     /**
@@ -62,7 +70,7 @@ public class PlayerInputSender {
      * packet over the {@link Communicator}
      */
     public void onButtonPressed() {
-        communicator.send(new FramedPacket(PacketType.COM_PRESS_BUTTON));
+        communicator.send(PacketType.COM_PRESS_BUTTON, null);
     }
 
     /**
@@ -71,10 +79,12 @@ public class PlayerInputSender {
      */
     private interface Communicator {
         /**
-         * Sends a packet to the recipient.
+         * Sends a packet to the connected party.
          *
-         * @param pkt packet to send
+         * @param type type of network packet
+         * @param data data to include in packet, can be null
+         * @param <T>  type of data to send
          */
-        void send(FramedPacket pkt);
+        <T> void send(@NonNull PacketType type, @Nullable T data);
     }
 }
