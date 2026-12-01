@@ -27,7 +27,7 @@ tasks.withType(JavaCompile) {
 }
 
 application {
-    mainModule = 'com.logandhillon'
+    mainModule = 'com.logandhillon.fptgame'
     mainClass = 'com.logandhillon.fptgame.GameHandler'
 }
 
