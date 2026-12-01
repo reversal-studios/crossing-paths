@@ -1,8 +1,16 @@
 package com.logandhillon.fptgame.networking;
 
+import com.logandhillon.fptgame.GameHandler;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
+import com.logandhillon.fptgame.scene.DynamicLevelScene;
+import com.logandhillon.fptgame.scene.LevelScene;
+import com.logandhillon.logangamelib.api.platform.Dispatcher;
+import com.logandhillon.logangamelib.io.FramedPacket;
 import com.logandhillon.logangamelib.io.PacketRegistry;
+
+import java.util.Optional;
+import java.util.Queue;
 
 /**
  *
@@ -45,5 +53,38 @@ public final class GameNetwork {
         COM_MOVE_R,
         COM_STOP_MOVING,
         COM_PRESS_BUTTON
+    }
+
+    /**
+     * Process an incoming common packet: one that does the same thing on the server or client.
+     *
+     * @param packet          incoming packet
+     * @param queuedMovements queue of movement packets
+     * @param uiDispatcher    dispatcher to send to UI
+     * @param game            game handler
+     */
+    static void handleCommonPacket(FramedPacket<PacketType> packet, Queue<PacketType> queuedMovements,
+                                   Dispatcher uiDispatcher, GameHandler game) {
+        switch (packet.type()) {
+            // if peer is trying to move, add instruction to queue
+            case COM_JUMP, COM_MOVE_L, COM_MOVE_R, COM_STOP_MOVING -> {
+                queuedMovements.add(packet.type());
+
+                // JUMP packets don't contain movement data
+                if (packet.type() == PacketType.COM_JUMP) return;
+
+                // sync other's movement
+                uiDispatcher.execute(() -> {
+                    Optional<DynamicLevelScene> level = game.getActiveScene(DynamicLevelScene.class);
+                    if (level.isEmpty()) return; // no active level, nothing to do
+                    level.get().syncMovement(PACKETS.decode(packet));
+                });
+            }
+            case COM_PRESS_BUTTON -> uiDispatcher.execute(() -> {
+                Optional<LevelScene> level = game.getActiveScene(LevelScene.class);
+                if (level.isEmpty()) return; // no active level, nothing to do
+                level.get().onButtonPressed();
+            });
+        }
     }
 }

@@ -165,34 +165,7 @@ public class GameClient {
                 LOG.info("Server is shutting down, returning to main menu");
                 uiDispatcher.execute(() -> game.showAlert("SERVER CLOSED", "The server has shut down."));
             }
-            // if peer is trying to move, add instruction to queue
-            case COM_JUMP, COM_MOVE_L, COM_MOVE_R, COM_STOP_MOVING -> {
-                queuedPeerMovements.add(packet.type());
-
-                // JUMP packets don't contain movement data
-                if (packet.type() == PacketType.COM_JUMP) return;
-
-                // sync other's movement
-                var movement = PlayerProto.PlayerMovementData.parseFrom(packet.payload());
-                uiDispatcher.execute(() -> {
-                    Optional<DynamicLevelScene> level = game.getActiveScene(DynamicLevelScene.class);
-                    if (level.isEmpty()) {
-                        LOG.warn("Tried to sync movement, but was not in DynamicLevelScene; skipping message");
-                        return;
-                    }
-                    level.get().syncMovement(movement);
-                });
-            }
-            case COM_PRESS_BUTTON -> {
-                uiDispatcher.execute(() -> {
-                    Optional<LevelScene> level = game.getActiveScene(LevelScene.class);
-                    if (level.isEmpty()) {
-                        LOG.warn("Tried to handle COM_PRESS_BUTTON, but was not in LevelScene; skipping");
-                        return;
-                    }
-                    level.get().onButtonPressed();
-                });
-            }
+            default -> GameNetwork.handleCommonPacket(packet, queuedPeerMovements, uiDispatcher, game);
         }
     }
 

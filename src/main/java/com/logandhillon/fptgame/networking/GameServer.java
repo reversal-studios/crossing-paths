@@ -6,7 +6,6 @@ import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import com.logandhillon.fptgame.resource.Levels;
 import com.logandhillon.fptgame.scene.DynamicLevelScene;
-import com.logandhillon.fptgame.scene.LevelScene;
 import com.logandhillon.fptgame.scene.menu.LobbyGameContent;
 import com.logandhillon.fptgame.scene.menu.MenuContent;
 import com.logandhillon.fptgame.scene.menu.MenuHandler;
@@ -23,7 +22,7 @@ import java.net.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import static com.logandhillon.fptgame.networking.GameNetwork.PacketType.*;
+import static com.logandhillon.fptgame.networking.GameNetwork.PacketType.CLT_DISCONNECT;
 
 /**
  * A game server handles all outgoing communications to clients via a valid network connection.
@@ -191,40 +190,13 @@ public class GameServer implements Runnable {
 
             // finally, parse the request
             switch (packet.type()) {
-                // if peer is trying to move, add instruction to queue
-                case COM_JUMP, COM_MOVE_L, COM_MOVE_R, COM_STOP_MOVING -> {
-                    queuedPeerMovements.add(packet.type());
-
-                    // JUMP packets don't contain movement data
-                    if (packet.type() == PacketType.COM_JUMP) return;
-
-                    // sync other's movement
-                    var movement = PlayerProto.PlayerMovementData.parseFrom(packet.payload());
-                    uiDispatcher.execute(() -> {
-                        Optional<DynamicLevelScene> level = game.getActiveScene(DynamicLevelScene.class);
-                        if (level.isEmpty()) {
-                            LOG.warn("Tried to sync movement, but was not in DynamicLevelScene; skipping message");
-                            return;
-                        }
-                        level.get().syncMovement(movement);
-                    });
-                }
-                case COM_PRESS_BUTTON -> {
-                    uiDispatcher.execute(() -> {
-                        Optional<LevelScene> level = game.getActiveScene(LevelScene.class);
-                        if (level.isEmpty()) {
-                            LOG.warn("Tried to handle COM_PRESS_BUTTON, but was not in LevelScene; skipping");
-                            return;
-                        }
-                        level.get().onButtonPressed();
-                    });
-                }
                 case CLT_DISCONNECT -> {
                     // going to the main menu will shut down the server
                     LOG.info("Client disconnected, returning to main menu");
                     uiDispatcher.execute(() -> game.showAlert(
                             "PARTNER DISCONNECTED", "Your partner has left the game."));
                 }
+                default -> GameNetwork.handleCommonPacket(packet, queuedPeerMovements, uiDispatcher, game);
             }
         } catch (IOException e) {
             LOG.error("Failed to close client at {}", client.getInetAddress(), e);
