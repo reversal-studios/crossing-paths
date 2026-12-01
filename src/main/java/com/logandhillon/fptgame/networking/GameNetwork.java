@@ -1,15 +1,34 @@
 package com.logandhillon.fptgame.networking;
 
+import com.logandhillon.fptgame.networking.proto.LevelProto;
+import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import com.logandhillon.logangamelib.io.PacketRegistry;
 
 /**
- * The type of packet to send. SRV are server packets, CLT are client packets.
+ *
  *
  * @author Logan Dhillon
  */
 public final class GameNetwork {
-    public static final PacketRegistry<PacketType> PACKETS = new PacketRegistry<>(PacketType.class);
+    private static final ProtoCodec<PlayerProto.PlayerMovementData> MOVEMENT_CODEC =
+            new ProtoCodec<>(PlayerProto.PlayerMovementData.parser());
 
+    public static final PacketRegistry<PacketType> PACKETS = new PacketRegistry<>(PacketType.class)
+            // server codecs
+            .setCodec(PacketType.SRV_UPDATE_PLAYERLIST, new ProtoCodec<>(PlayerProto.Lobby.parser()))
+            .setCodec(PacketType.SRV_GAME_STARTING, new ProtoCodec<>(LevelProto.LevelData.parser()))
+            // client codecs
+            .setCodec(PacketType.CLT_REQ_CONN, new ProtoCodec<>(PlayerProto.PlayerData.parser()))
+            // common codecs
+            .setCodec(PacketType.COM_JUMP, MOVEMENT_CODEC)
+            .setCodec(PacketType.COM_MOVE_L, MOVEMENT_CODEC)
+            .setCodec(PacketType.COM_MOVE_R, MOVEMENT_CODEC)
+            .setCodec(PacketType.COM_STOP_MOVING, MOVEMENT_CODEC);
+
+    /**
+     * The type of packet to send. {@code SRV} are server packets, {@code CLT} are client packets, and {@code COM} are
+     * common packets, used by both.
+     */
     public enum PacketType {
         // server-side types
         SRV_UPDATE_PLAYERLIST, SRV_DENY_CONN__FULL, SRV_DENY_CONN__USERNAME_TAKEN, // used for managing connections
