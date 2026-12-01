@@ -7,6 +7,7 @@ module com.logandhillon.fptgame {
     requires com.google.protobuf;
     requires javafx.media;
     requires org.jspecify;
+    requires logangamelib;
 
     opens com.logandhillon.fptgame to javafx.fxml;
 
