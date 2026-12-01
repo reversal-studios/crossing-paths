@@ -6,8 +6,8 @@ import com.logandhillon.fptgame.entity.game.MovingPlatformEntity;
 import com.logandhillon.fptgame.entity.game.PlatformEntity;
 import com.logandhillon.fptgame.entity.game.PortalEntity;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
+import com.logandhillon.fptgame.resource.SerializableAtlasTile;
 import com.logandhillon.logangamelib.entity.Renderable;
-import com.logandhillon.logangamelib.gfx.AtlasTile;
 
 import java.util.List;
 
@@ -59,7 +59,7 @@ public class LevelFactory {
      */
     public static Renderable buildBgOrNull(LevelProto.LevelData data) {
         if (!data.hasBackground()) return null;
-        AtlasTile tile = AtlasTile.load(data.getBackground());
+        SerializableAtlasTile tile = SerializableAtlasTile.load(data.getBackground());
         return new Renderable(
                 0, 0, (g, x, y) -> {
             for (int i = 0; i < GameHandler.CANVAS_WIDTH / OBJ_SCALE; i++) {

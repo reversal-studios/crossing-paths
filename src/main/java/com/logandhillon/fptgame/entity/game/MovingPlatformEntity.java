@@ -1,6 +1,7 @@
 package com.logandhillon.fptgame.entity.game;
 
 import com.logandhillon.fptgame.networking.proto.LevelProto;
+import com.logandhillon.fptgame.resource.SerializableAtlasTile;
 import com.logandhillon.logangamelib.gfx.AtlasTile;
 
 import static com.logandhillon.logangamelib.entity.physics.PhysicsEntity.PX_PER_METER;
@@ -35,7 +36,7 @@ public class MovingPlatformEntity extends PlatformEntity {
      * @param speed   speed of platform in m/s
      * @param color   (optional) color of platform: changes which player can interact with it.
      */
-    public MovingPlatformEntity(AtlasTile texture, float x, float y, float w, float h, float destX, float destY,
+    public MovingPlatformEntity(SerializableAtlasTile texture, float x, float y, float w, float h, float destX, float destY,
                                 float speed, boolean goingTowardsDest, LevelProto.Color color) {
         super(texture, x, y, w, h, color);
         this.originX = x;
@@ -92,7 +93,7 @@ public class MovingPlatformEntity extends PlatformEntity {
 
     public static MovingPlatformEntity load(LevelProto.LevelObject msg) {
         return new MovingPlatformEntity(
-                AtlasTile.load(msg.getMovingPlatform().getTexture()),
+                SerializableAtlasTile.load(msg.getMovingPlatform().getTexture()),
                 msg.getX(),
                 msg.getY(),
                 msg.getMovingPlatform().getW(),
