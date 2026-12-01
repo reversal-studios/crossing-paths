@@ -17,8 +17,8 @@ import com.logandhillon.logangamelib.entity.Renderable;
 import com.logandhillon.logangamelib.entity.ui.SliderEntity;
 import com.logandhillon.logangamelib.entity.ui.TextEntity;
 import lombok.Getter;
+import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
 
 import java.util.HashMap;
 
@@ -28,7 +28,7 @@ import java.util.HashMap;
  * @author Jack Ross, Logan Dhillon
  */
 public class SettingsMenuContent implements MenuContent {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(SettingsMenuContent.class);
+    private static final Logger LOG = LogManager.getLogger(SettingsMenuContent.class);
 
     private static final Font HEADER_FONT      = new Font(
             GameMeta.get().defaultFont.load(), 32, Font.FontWeight.MEDIUM);

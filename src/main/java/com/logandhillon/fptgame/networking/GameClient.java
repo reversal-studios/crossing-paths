@@ -12,7 +12,7 @@ import com.logandhillon.logangamelib.io.FramedPacket;
 import com.logandhillon.logangamelib.io.PacketWriter;
 import lombok.NonNull;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 import org.jspecify.annotations.Nullable;
 
 import java.io.DataInputStream;
@@ -33,7 +33,7 @@ import static com.logandhillon.fptgame.networking.GameNetwork.PACKETS;
  * @see GameServer
  */
 public class GameClient {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(GameClient.class);
+    private static final Logger LOG = LogManager.getLogger(GameClient.class);
 
     public final Queue<PacketType> queuedPeerMovements = new ConcurrentLinkedQueue<>();
 

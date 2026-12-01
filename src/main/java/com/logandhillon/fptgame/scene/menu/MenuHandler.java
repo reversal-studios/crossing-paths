@@ -9,7 +9,7 @@ import com.logandhillon.logangamelib.entity.Entity;
 import com.logandhillon.logangamelib.gfx.ParallaxBackground;
 import lombok.Getter;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * The menu handler is the only {@link UIScene} in the menu screens. It allows users to switch between menus without
@@ -20,7 +20,7 @@ import org.apache.logging.log4j.core.LoggerContext;
  * @see MenuContent
  */
 public class MenuHandler extends UIScene<GameHandler> {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(MenuHandler.class);
+    private static final Logger LOG = LogManager.getLogger(MenuHandler.class);
 
     private final ParallaxBackground background = Textures.ocean8();
 

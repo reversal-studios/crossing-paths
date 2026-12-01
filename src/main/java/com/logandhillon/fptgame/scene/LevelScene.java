@@ -13,7 +13,7 @@ import com.logandhillon.logangamelib.api.render.Color;
 import com.logandhillon.logangamelib.scene.GameScene;
 import com.logandhillon.logangamelib.entity.Renderable;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 import java.util.ArrayList;
 
@@ -25,7 +25,7 @@ import java.util.ArrayList;
  * @author Logan Dhillon
  */
 public abstract class LevelScene extends GameScene<GameHandler> {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(LevelScene.class);
+    private static final Logger LOG = LogManager.getLogger(LevelScene.class);
 
     private final LevelProto.LevelData            level;
     private final ArrayList<MovingPlatformEntity> movingPlatforms = new ArrayList<>();

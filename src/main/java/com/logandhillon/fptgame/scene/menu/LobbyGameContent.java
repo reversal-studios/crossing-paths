@@ -12,7 +12,7 @@ import com.logandhillon.logangamelib.entity.Entity;
 import com.logandhillon.logangamelib.entity.ui.TextEntity;
 import lombok.Getter;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * The lobby game menu shows all users in a lobby and allots the host with special permissions to start the game
@@ -21,7 +21,7 @@ import org.apache.logging.log4j.core.LoggerContext;
  * @see PlayerIconEntity
  */
 public class LobbyGameContent implements MenuContent {
-    private static final Logger LOG         = LoggerContext.getContext().getLogger(LobbyGameContent.class);
+    private static final Logger LOG         = LogManager.getLogger(LobbyGameContent.class);
     private static final Font   HEADER_FONT = new Font(GameMeta.get().defaultFont.load(), 40, Font.FontWeight.MEDIUM);
 
     private static final int[][] PLAYER_ICON_ARGS = new int[][]{

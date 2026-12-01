@@ -16,7 +16,7 @@ import com.logandhillon.logangamelib.entity.Renderable;
 import com.logandhillon.logangamelib.entity.ui.TextEntity;
 import lombok.Getter;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author Jack Ross, Logan Dhillon
  */
 public class JoinGameContent implements MenuContent {
-    private static final Logger LOG           = LoggerContext.getContext().getLogger(JoinGameContent.class);
+    private static final Logger LOG           = LogManager.getLogger(JoinGameContent.class);
     private static final String HEADER        = "Join a Game";
     private static final Font   HEADER_FONT   = new Font(GameMeta.get().defaultFont.load(), 32, Font.FontWeight.MEDIUM);
     private static final Font   LABEL_FONT    = new Font(GameMeta.get().defaultFont.load(), 18, Font.FontWeight.MEDIUM);

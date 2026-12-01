@@ -15,7 +15,7 @@ import com.logandhillon.logangamelib.io.PacketWriter;
 import com.logandhillon.logangamelib.scene.GameScene;
 import lombok.NonNull;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 import org.jspecify.annotations.Nullable;
 
 import java.io.DataInputStream;
@@ -36,7 +36,7 @@ import static com.logandhillon.fptgame.networking.GameNetwork.PACKETS;
  * @see GameClient
  */
 public class GameServer implements Runnable {
-    private static final Logger LOG            = LoggerContext.getContext().getLogger(GameServer.class);
+    private static final Logger LOG            = LogManager.getLogger(GameServer.class);
     public static final  int    DEFAULT_PORT   = 20670; // default port for game
     public static final  int    ADVERTISE_PORT = 20671; // for UDP broadcast discovery
 

@@ -7,7 +7,7 @@ import com.logandhillon.fptgame.networking.GameServer;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import lombok.NonNull;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * @author Logan Dhillon
  */
 public class PlayerInputSender {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(PlayerInputSender.class);
+    private static final Logger LOG = LogManager.getLogger(PlayerInputSender.class);
 
     private final Communicator communicator;
 

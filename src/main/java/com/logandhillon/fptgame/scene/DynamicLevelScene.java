@@ -11,7 +11,7 @@ import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import com.logandhillon.logangamelib.scene.GameScene;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * Loads encoded level data into a playable {@link GameScene}
@@ -19,7 +19,7 @@ import org.apache.logging.log4j.core.LoggerContext;
  * @author Logan Dhillon
  */
 public class DynamicLevelScene extends LevelScene {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(DynamicLevelScene.class);
+    private static final Logger LOG = LogManager.getLogger(DynamicLevelScene.class);
 
     private final PlayerEntity       other;
     private final PlayerEntity       self;
