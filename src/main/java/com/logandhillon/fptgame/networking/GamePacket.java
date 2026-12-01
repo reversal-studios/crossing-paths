@@ -9,52 +9,30 @@ import java.nio.charset.StandardCharsets;
 /**
  * A packet to send between the server or client that contains game-related networking data.
  *
- * @param type    the {@link Type} of packet to send
+ * @param type    the {@link T} of packet to send
  * @param payload the raw content of the packet
  *
  * @author Logan Dhillon
  */
-public record GamePacket(Type type, byte[] payload) {
-    private static final Logger LOG   = LoggerContext.getContext().getLogger(GamePacket.class);
-    private static final Type[] TYPES = Type.values();
+public record GamePacket<T extends Enum<T>>(T type, byte[] payload) {
+    private static final Logger LOG = LoggerContext.getContext().getLogger(GamePacket.class);
 
     /**
      * Creates a packet with a null payload.
      *
      * @param type the type of packet to send.
      */
-    public GamePacket(Type type) {
+    public GamePacket(T type) {
         this(type, new byte[0]);
     }
 
     @Deprecated
-    public GamePacket(Type type, String payload) {
+    public GamePacket(T type, String payload) {
         this(type, payload.getBytes(StandardCharsets.UTF_8));
     }
 
-    public GamePacket(Type type, Message proto) {
+    public GamePacket(T type, Message proto) {
         this(type, proto.toByteArray());
-    }
-
-    /**
-     * The type of packet to send. SRV are server packets, CLT are client packets.
-     */
-    public enum Type {
-        // server-side types
-        SRV_UPDATE_PLAYERLIST, SRV_DENY_CONN__FULL, SRV_DENY_CONN__USERNAME_TAKEN, // used for managing connections
-        SRV_GAME_STARTING, // announces that the game is starting
-        SRV_UNEXPECTED, // generic error for if the server wasn't expecting something (e.g. not ready for a request)
-        SRV_SHUTDOWN,
-
-        // client-side types
-        CLT_REQ_CONN, // used to request registration upon joining a server
-        CLT_DISCONNECT,
-
-        COM_JUMP,
-        COM_MOVE_L,
-        COM_MOVE_R,
-        COM_STOP_MOVING,
-        COM_PRESS_BUTTON
     }
 
     /**
@@ -91,7 +69,7 @@ public record GamePacket(Type type, byte[] payload) {
      *
      * @return the deserialized game packet
      */
-    public static GamePacket deserialize(byte[] data) {
+    public static <E extends Enum<E>> GamePacket<E> deserialize(byte[] data, Class<E> enumClass) {
         if (data.length < 5) {
             LOG.warn("Failed to deserialize packet: not enough data");
             return null;
@@ -108,14 +86,15 @@ public record GamePacket(Type type, byte[] payload) {
             return null;
         }
 
+        E[] constants = enumClass.getEnumConstants();
         int typeIndex = data[4];
-        if (typeIndex < 0 || typeIndex >= TYPES.length) {
+        if (typeIndex < 0 || typeIndex >= constants.length) {
             LOG.warn("Failed to deserialize packet, TYPE {} does not exist", typeIndex);
             return null;
         }
 
         byte[] payload = new byte[payloadLength - 1];
         System.arraycopy(data, 5, payload, 0, payload.length);
-        return new GamePacket(TYPES[typeIndex], payload);
+        return new GamePacket<>(constants[typeIndex], payload);
     }
 }
