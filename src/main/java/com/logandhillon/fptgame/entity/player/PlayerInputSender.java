@@ -2,7 +2,6 @@ package com.logandhillon.fptgame.entity.player;
 
 import com.logandhillon.fptgame.GameHandler;
 import com.logandhillon.fptgame.networking.GameClient;
-import com.logandhillon.fptgame.networking.GamePacket;
 import com.logandhillon.fptgame.networking.GameServer;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import org.apache.logging.log4j.Logger;
@@ -39,7 +38,7 @@ public class PlayerInputSender {
      * Sends a jump packet to the {@link Communicator}
      */
     public void onJump() {
-        communicator.send(new GamePacket(GamePacket.Type.COM_JUMP));
+        communicator.send(new FramedPacket(PacketType.COM_JUMP));
     }
 
     /**
@@ -47,10 +46,10 @@ public class PlayerInputSender {
      * {@link com.logandhillon.fptgame.networking.proto.PlayerProto.PlayerMovementData} (positions, velocities, etc.)
      */
     public void onMove(int direction, float x, float y, float vx, float vy) {
-        communicator.send(new GamePacket(switch (direction) {
-            case -1 -> GamePacket.Type.COM_MOVE_L;
-            case 0 -> GamePacket.Type.COM_STOP_MOVING;
-            case 1 -> GamePacket.Type.COM_MOVE_R;
+        communicator.send(new FramedPacket(switch (direction) {
+            case -1 -> PacketType.COM_MOVE_L;
+            case 0 -> PacketType.COM_STOP_MOVING;
+            case 1 -> PacketType.COM_MOVE_R;
             default -> throw new IllegalStateException("Illegal direction: " + direction);
         }, PlayerProto.PlayerMovementData.newBuilder()
                                          .setX(x).setY(y)
@@ -63,7 +62,7 @@ public class PlayerInputSender {
      * packet over the {@link Communicator}
      */
     public void onButtonPressed() {
-        communicator.send(new GamePacket(GamePacket.Type.COM_PRESS_BUTTON));
+        communicator.send(new FramedPacket(PacketType.COM_PRESS_BUTTON));
     }
 
     /**
@@ -76,6 +75,6 @@ public class PlayerInputSender {
          *
          * @param pkt packet to send
          */
-        void send(GamePacket pkt);
+        void send(FramedPacket pkt);
     }
 }

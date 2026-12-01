@@ -5,7 +5,7 @@ import com.logandhillon.fptgame.entity.game.PortalEntity;
 import com.logandhillon.fptgame.entity.player.ControllablePlayerEntity;
 import com.logandhillon.fptgame.entity.player.PlayerEntity;
 import com.logandhillon.fptgame.entity.player.PlayerInputSender;
-import com.logandhillon.fptgame.networking.GamePacket;
+import com.logandhillon.fptgame.networking.GameNetwork.PacketType;
 import com.logandhillon.fptgame.networking.PeerMovementPoller;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
@@ -70,7 +70,7 @@ public class DynamicLevelScene extends LevelScene {
     protected void broadcastLevel(LevelProto.LevelData level) {
         if (isServer) {
             LOG.info("Broadcasting level to peer(s)");
-            GameHandler.getServer().broadcast(new GamePacket(GamePacket.Type.SRV_GAME_STARTING, level));
+            GameHandler.getServer().broadcast(new FramedPacket(PacketType.SRV_GAME_STARTING, level));
         }
     }
 
@@ -79,7 +79,7 @@ public class DynamicLevelScene extends LevelScene {
         super.onUpdate(dt);
 
         // poll our peer's move and apply it to our instance.
-        GamePacket.Type move = movePoller.poll();
+        PacketType move = movePoller.poll();
         if (move != null) {
             LOG.debug("Processing peer movement '{}'", move);
             switch (move) {

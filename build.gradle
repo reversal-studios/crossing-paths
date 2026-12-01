@@ -66,7 +66,7 @@ dependencies {
 
     implementation('org.jspecify:jspecify:1.0.1')
 
-    implementation('com.logandhillon:logangamelib:0.9.0')
+    implementation('com.logandhillon:logangamelib:0.10.0')
     implementation('com.logandhillon:logangamelib-javafx:0.9.0')
 }
 
