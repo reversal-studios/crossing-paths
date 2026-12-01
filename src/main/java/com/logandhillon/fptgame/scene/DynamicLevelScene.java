@@ -10,8 +10,8 @@ import com.logandhillon.fptgame.networking.PeerMovementPoller;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import com.logandhillon.logangamelib.scene.GameScene;
-import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Loads encoded level data into a playable {@link GameScene}
@@ -69,8 +69,8 @@ public class DynamicLevelScene extends LevelScene {
     @Override
     protected void broadcastLevel(LevelProto.LevelData level) {
         if (isServer) {
-            LOG.info("Broadcasting level to peer(s)");
-            GameHandler.getServer().broadcast(new FramedPacket(PacketType.SRV_GAME_STARTING, level));
+            LOG.info("Broadcasting level to peer");
+            GameHandler.getServer().sendToClient(PacketType.SRV_GAME_STARTING, level);
         }
     }
 
