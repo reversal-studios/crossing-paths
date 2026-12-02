@@ -1,4 +1,4 @@
-module com.logandhillon.fptgame {
+open module com.logandhillon.fptgame {
     requires javafx.base;
     requires javafx.graphics;
 
@@ -10,8 +10,6 @@ module com.logandhillon.fptgame {
 
     requires logangamelib;
     requires logangamelib.javafx;
-
-    opens com.logandhillon.fptgame to javafx.fxml;
 
     exports com.logandhillon.fptgame;
     exports com.logandhillon.fptgame.entity.ui;
