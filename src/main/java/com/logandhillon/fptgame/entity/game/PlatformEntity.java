@@ -4,9 +4,8 @@ import com.logandhillon.fptgame.level.LevelObject;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.resource.Colors;
 import com.logandhillon.fptgame.resource.SerializableAtlasTile;
-import com.logandhillon.logangamelib.gfx.AtlasTile;
-import com.logandhillon.logangamelib.api.render.Renderer;
 import com.logandhillon.logangamelib.api.render.Color;
+import com.logandhillon.logangamelib.api.render.Renderer;
 import lombok.Getter;
 
 import static com.logandhillon.fptgame.resource.Textures.OBJ_SCALE;
@@ -21,7 +20,7 @@ public class PlatformEntity extends LevelObject {
     protected final SerializableAtlasTile texture;
     @Getter
     protected       LevelProto.Color      color;
-    private         Color            tint;
+    private         Color                 tint;
 
     /**
      * Creates a collidable entity at the specified position with the specified hitbox

@@ -8,7 +8,8 @@ import com.logandhillon.logangamelib.javafx.FXFontResource;
  * @author Logan Dhillon
  */
 public class Fonts {
-    public static final FXFontResource TREMOLO = new FXFontResource("tremolo", "tremolo-mono.ttf");
+    public static final FXFontResource TREMOLO = new FXFontResource(
+            Fonts.class::getResourceAsStream, "tremolo", "tremolo-mono.ttf");
 
     /**
      * no-op to force the class to load
