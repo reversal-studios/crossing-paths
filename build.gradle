@@ -59,8 +59,8 @@ dependencies {
 
     implementation('org.jspecify:jspecify:1.0.1')
 
-    implementation('com.github.logandhillon.logangamelib:logangamelib:0.10.3')
-    implementation('com.github.logandhillon.logangamelib:logangamelib-javafx:0.10.3')
+    implementation('com.github.logandhillon.logangamelib:logangamelib:0.10.4')
+    implementation('com.github.logandhillon.logangamelib:logangamelib-javafx:0.10.4')
 }
 
 protobuf {
