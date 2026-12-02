@@ -4,7 +4,7 @@ import com.logandhillon.fptgame.networking.proto.ConfigProto;
 import com.logandhillon.logangamelib.api.input.KeyCode;
 import com.logandhillon.logangamelib.io.SaveFileManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * Implementation of logangamelib's {@link SaveFileManager} for game-related save data.
@@ -12,7 +12,7 @@ import org.apache.logging.log4j.core.LoggerContext;
  * @author Logan Dhillon
  */
 public class UserConfigManager extends SaveFileManager<ConfigProto.UserConfig> {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(UserConfigManager.class);
+    private static final Logger LOG = LogManager.getLogger(UserConfigManager.class);
 
     /** increment this if a major change occurs and old user configs must be destroyed */
     private static final int VERSION = 2;

@@ -11,5 +11,5 @@ public interface PeerMovementPoller {
      *
      * @return the head of this queue, or {@code null} if this queue is empty
      */
-    GamePacket.Type poll();
+    GameNetwork.PacketType poll();
 }

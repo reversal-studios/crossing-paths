@@ -3,9 +3,9 @@ package com.logandhillon.fptgame.entity.game;
 import com.logandhillon.fptgame.level.LevelObject;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.resource.Colors;
-import com.logandhillon.logangamelib.gfx.AtlasTile;
-import com.logandhillon.logangamelib.api.render.Renderer;
+import com.logandhillon.fptgame.resource.SerializableAtlasTile;
 import com.logandhillon.logangamelib.api.render.Color;
+import com.logandhillon.logangamelib.api.render.Renderer;
 import lombok.Getter;
 
 import static com.logandhillon.fptgame.resource.Textures.OBJ_SCALE;
@@ -17,10 +17,10 @@ import static com.logandhillon.fptgame.resource.Textures.OBJ_SCALE;
  * @author Logan Dhillon
  */
 public class PlatformEntity extends LevelObject {
-    protected final AtlasTile        texture;
+    protected final SerializableAtlasTile texture;
     @Getter
-    protected       LevelProto.Color color;
-    private         Color            tint;
+    protected       LevelProto.Color      color;
+    private         Color                 tint;
 
     /**
      * Creates a collidable entity at the specified position with the specified hitbox
@@ -32,7 +32,7 @@ public class PlatformEntity extends LevelObject {
      * @param h       height of hitbox
      * @param color   (optional) color of platform: changes which player can interact with it.
      */
-    public PlatformEntity(AtlasTile texture, float x, float y, float w, float h, LevelProto.Color color) {
+    public PlatformEntity(SerializableAtlasTile texture, float x, float y, float w, float h, LevelProto.Color color) {
         super(x, y, w, h);
 
         if (w % OBJ_SCALE != 0 || h % OBJ_SCALE != 0)
@@ -42,7 +42,7 @@ public class PlatformEntity extends LevelObject {
         setColor(color);
     }
 
-    public PlatformEntity(AtlasTile texture, float x, float y, float w, float h) {
+    public PlatformEntity(SerializableAtlasTile texture, float x, float y, float w, float h) {
         this(texture, x, y, w, h, LevelProto.Color.NONE);
     }
 
@@ -104,7 +104,7 @@ public class PlatformEntity extends LevelObject {
 
     public static PlatformEntity load(LevelProto.LevelObject msg) {
         return new PlatformEntity(
-                AtlasTile.load(msg.getPlatform().getTexture()),
+                SerializableAtlasTile.load(msg.getPlatform().getTexture()),
                 msg.getX(),
                 msg.getY(),
                 msg.getPlatform().getW(),

@@ -12,13 +12,13 @@ import com.logandhillon.fptgame.scene.menu.LobbyGameContent;
 import com.logandhillon.fptgame.scene.menu.MainMenuContent;
 import com.logandhillon.fptgame.scene.menu.MenuHandler;
 import com.logandhillon.logangamelib.api.platform.Window;
-import com.logandhillon.logangamelib.engine.FXGameHandler;
+import com.logandhillon.logangamelib.javafx.FXGameHandler;
 import com.logandhillon.logangamelib.engine.GameMeta;
 import com.logandhillon.logangamelib.scene.GameScene;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 import java.io.IOException;
 import java.net.ConnectException;
@@ -26,7 +26,7 @@ import java.util.Optional;
 
 @Setter
 public class GameHandler extends FXGameHandler<GameHandler> {
-    private static final Logger LOG           = LoggerContext.getContext().getLogger(GameHandler.class);
+    private static final Logger LOG           = LogManager.getLogger(GameHandler.class);
     public static final  int    CANVAS_WIDTH  = 1280; // the width of the rendered canvas
     public static final  int    CANVAS_HEIGHT = 720; // the height of the rendered canvas
     private static final Window WINDOW        = new Window(

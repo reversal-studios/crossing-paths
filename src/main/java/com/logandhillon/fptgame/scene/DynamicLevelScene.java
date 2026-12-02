@@ -5,13 +5,13 @@ import com.logandhillon.fptgame.entity.game.PortalEntity;
 import com.logandhillon.fptgame.entity.player.ControllablePlayerEntity;
 import com.logandhillon.fptgame.entity.player.PlayerEntity;
 import com.logandhillon.fptgame.entity.player.PlayerInputSender;
-import com.logandhillon.fptgame.networking.GamePacket;
+import com.logandhillon.fptgame.networking.GameNetwork.PacketType;
 import com.logandhillon.fptgame.networking.PeerMovementPoller;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import com.logandhillon.logangamelib.scene.GameScene;
+import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
 
 /**
  * Loads encoded level data into a playable {@link GameScene}
@@ -19,7 +19,7 @@ import org.apache.logging.log4j.core.LoggerContext;
  * @author Logan Dhillon
  */
 public class DynamicLevelScene extends LevelScene {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(DynamicLevelScene.class);
+    private static final Logger LOG = LogManager.getLogger(DynamicLevelScene.class);
 
     private final PlayerEntity       other;
     private final PlayerEntity       self;
@@ -69,8 +69,8 @@ public class DynamicLevelScene extends LevelScene {
     @Override
     protected void broadcastLevel(LevelProto.LevelData level) {
         if (isServer) {
-            LOG.info("Broadcasting level to peer(s)");
-            GameHandler.getServer().broadcast(new GamePacket(GamePacket.Type.SRV_GAME_STARTING, level));
+            LOG.info("Broadcasting level to peer");
+            GameHandler.getServer().sendToClient(PacketType.SRV_GAME_STARTING, level);
         }
     }
 
@@ -79,7 +79,7 @@ public class DynamicLevelScene extends LevelScene {
         super.onUpdate(dt);
 
         // poll our peer's move and apply it to our instance.
-        GamePacket.Type move = movePoller.poll();
+        PacketType move = movePoller.poll();
         if (move != null) {
             LOG.debug("Processing peer movement '{}'", move);
             switch (move) {

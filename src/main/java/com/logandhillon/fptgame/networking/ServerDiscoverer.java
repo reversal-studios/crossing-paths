@@ -4,7 +4,7 @@ import com.logandhillon.fptgame.GameHandler;
 import com.logandhillon.fptgame.scene.menu.JoinGameContent;
 import com.logandhillon.fptgame.scene.menu.MenuHandler;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -18,7 +18,7 @@ import java.util.Optional;
  * @author Logan Dhillon
  */
 public class ServerDiscoverer {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(ServerDiscoverer.class);
+    private static final Logger LOG = LogManager.getLogger(ServerDiscoverer.class);
 
     private final    List<JoinGameContent.ServerEntry> discoveredServers = new ArrayList<>();
     private final    GameHandler                       game;

@@ -6,7 +6,7 @@ import com.logandhillon.fptgame.scene.LevelScene;
 import com.logandhillon.logangamelib.api.input.KeyboardEvent;
 import com.logandhillon.logangamelib.scene.GameScene;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * A version of the {@link PlayerEntity} that is controlled by the keyboard and mouse of the program.
@@ -14,7 +14,7 @@ import org.apache.logging.log4j.core.LoggerContext;
  * @author Logan Dhillon
  */
 public class ControllablePlayerEntity extends PlayerEntity {
-    private static final Logger LOG = LoggerContext.getContext().getLogger(PlayerEntity.class);
+    private static final Logger LOG = LogManager.getLogger(PlayerEntity.class);
 
     private final String keyLeft;
     private final String keyRight;

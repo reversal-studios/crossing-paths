@@ -1,19 +1,22 @@
 package com.logandhillon.fptgame.networking;
 
 import com.logandhillon.fptgame.GameHandler;
+import com.logandhillon.fptgame.networking.GameNetwork.PacketType;
 import com.logandhillon.fptgame.networking.proto.LevelProto;
 import com.logandhillon.fptgame.networking.proto.PlayerProto;
 import com.logandhillon.fptgame.resource.Levels;
 import com.logandhillon.fptgame.scene.DynamicLevelScene;
-import com.logandhillon.fptgame.scene.LevelScene;
 import com.logandhillon.fptgame.scene.menu.LobbyGameContent;
 import com.logandhillon.fptgame.scene.menu.MenuContent;
 import com.logandhillon.fptgame.scene.menu.MenuHandler;
 import com.logandhillon.logangamelib.api.platform.Dispatcher;
+import com.logandhillon.logangamelib.io.FramedPacket;
 import com.logandhillon.logangamelib.io.PacketWriter;
 import com.logandhillon.logangamelib.scene.GameScene;
+import lombok.NonNull;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.LogManager;
+import org.jspecify.annotations.Nullable;
 
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -21,24 +24,26 @@ import java.net.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import static com.logandhillon.fptgame.networking.GameNetwork.PACKETS;
+
 /**
- * A game server handles all outgoing communications to {@link GameClient}s via a valid network connection.
+ * A game server handles all outgoing communications to clients via a valid network connection.
  * <p>
  * The server allows multiple clients to connect (using multi-threading to handle each connection independently) and
- * communicates using {@link GamePacket}s.
+ * communicates using game packets.
  *
  * @author Logan Dhillon
  * @see GameClient
  */
 public class GameServer implements Runnable {
-    private static final Logger LOG            = LoggerContext.getContext().getLogger(GameServer.class);
+    private static final Logger LOG            = LogManager.getLogger(GameServer.class);
     public static final  int    DEFAULT_PORT   = 20670; // default port for game
     public static final  int    ADVERTISE_PORT = 20671; // for UDP broadcast discovery
 
-    private volatile boolean                running; // if the server is running
-    private final    GameHandler            game;
-    private final    Dispatcher             uiDispatcher;
-    public final     Queue<GamePacket.Type> queuedPeerMovements = new ConcurrentLinkedQueue<>();
+    private volatile boolean           running; // if the server is running
+    private final    GameHandler       game;
+    private final    Dispatcher        uiDispatcher;
+    public final     Queue<PacketType> queuedPeerMovements = new ConcurrentLinkedQueue<>();
 
     private ServerSocket      socket;
     private Thread            advertiser;
@@ -75,7 +80,7 @@ public class GameServer implements Runnable {
      */
     public void stop() throws IOException {
         LOG.info("Stopping server gracefully");
-        broadcast(new GamePacket(GamePacket.Type.SRV_SHUTDOWN));
+        guest.out.send(PacketType.SRV_SHUTDOWN);
         running = false;
         if (socket != null) {
             LOG.info("Closing server socket now");
@@ -153,7 +158,7 @@ public class GameServer implements Runnable {
                             }
                             byte[] data = new byte[length];
                             dataInputStream.readFully(data);
-                            parseRequest(client, GamePacket.deserialize(data), out);
+                            parseRequest(client, PACKETS.parse(data), out);
                         }
                     } catch (IOException e) {
                         LOG.error(e);
@@ -170,14 +175,14 @@ public class GameServer implements Runnable {
      * @param packet the packet itself, from the client
      * @param out    the output stream used to respond to the client.
      */
-    private void parseRequest(Socket client, GamePacket packet, PacketWriter out) {
+    private void parseRequest(Socket client, FramedPacket<PacketType> packet, PacketWriter out) {
         if (packet == null) return;
 
         LOG.debug("Received {} from {}", packet.type(), client.getInetAddress());
 
         try {
             // first, check if the client asked to be registered
-            if (packet.type() == GamePacket.Type.CLT_REQ_CONN) handleClientRegistration(client, packet, out);
+            if (packet.type() == PacketType.CLT_REQ_CONN) handleClientRegistration(client, packet, out);
 
             // next, if they didn't ask and they still aren't registered, kick them
             if (guest.socket != client) {
@@ -187,40 +192,13 @@ public class GameServer implements Runnable {
 
             // finally, parse the request
             switch (packet.type()) {
-                // if peer is trying to move, add instruction to queue
-                case COM_JUMP, COM_MOVE_L, COM_MOVE_R, COM_STOP_MOVING -> {
-                    queuedPeerMovements.add(packet.type());
-
-                    // JUMP packets don't contain movement data
-                    if (packet.type() == GamePacket.Type.COM_JUMP) return;
-
-                    // sync other's movement
-                    var movement = PlayerProto.PlayerMovementData.parseFrom(packet.payload());
-                    uiDispatcher.execute(() -> {
-                        Optional<DynamicLevelScene> level = game.getActiveScene(DynamicLevelScene.class);
-                        if (level.isEmpty()) {
-                            LOG.warn("Tried to sync movement, but was not in DynamicLevelScene; skipping message");
-                            return;
-                        }
-                        level.get().syncMovement(movement);
-                    });
-                }
-                case COM_PRESS_BUTTON -> {
-                    uiDispatcher.execute(() -> {
-                        Optional<LevelScene> level = game.getActiveScene(LevelScene.class);
-                        if (level.isEmpty()) {
-                            LOG.warn("Tried to handle COM_PRESS_BUTTON, but was not in LevelScene; skipping");
-                            return;
-                        }
-                        level.get().onButtonPressed();
-                    });
-                }
                 case CLT_DISCONNECT -> {
                     // going to the main menu will shut down the server
                     LOG.info("Client disconnected, returning to main menu");
                     uiDispatcher.execute(() -> game.showAlert(
                             "PARTNER DISCONNECTED", "Your partner has left the game."));
                 }
+                default -> GameNetwork.handleCommonPacket(packet, queuedPeerMovements, uiDispatcher, game);
             }
         } catch (IOException e) {
             LOG.error("Failed to close client at {}", client.getInetAddress(), e);
@@ -231,16 +209,15 @@ public class GameServer implements Runnable {
      * Handles a new client request and tries to register it or defer it. Should be called when receiving a CLT_REQ_CONN
      * packet.
      */
-    private void handleClientRegistration(Socket client, GamePacket packet, PacketWriter out) throws IOException {
+    private void handleClientRegistration(Socket client, FramedPacket<PacketType> packet, PacketWriter out) throws
+                                                                                                            IOException {
         if (guest == null) {
-            PlayerProto.PlayerData data = PlayerProto.PlayerData.parseFrom(packet.payload());
+            PlayerProto.PlayerData data = PACKETS.decode(packet);
 
             // check if name is already used
             if (data.getName().equals(GameHandler.getUserConfig().getName())) {
-                LOG.info(
-                        "Denying connection from {} (name '{}' in use)", client.getInetAddress(),
-                        packet.payload());
-                out.send(GamePacket.Type.SRV_DENY_CONN__USERNAME_TAKEN);
+                LOG.info("Denying connection from {} (name in use)", client.getInetAddress());
+                out.send(PacketType.SRV_DENY_CONN__USERNAME_TAKEN);
                 client.close();
                 return;
             }
@@ -252,7 +229,7 @@ public class GameServer implements Runnable {
                 LOG.warn(
                         "Server got a registration request, but was not ready for it. Closing client at {}.",
                         client.getInetAddress());
-                out.send(GamePacket.Type.SRV_UNEXPECTED);
+                out.send(PacketType.SRV_UNEXPECTED);
                 client.close();
                 return;
             }
@@ -268,7 +245,7 @@ public class GameServer implements Runnable {
         // check if srv is full
         else {
             LOG.info("Denying connection from {} (server full)", client.getInetAddress());
-            out.send(GamePacket.Type.SRV_DENY_CONN__FULL);
+            out.send(PacketType.SRV_DENY_CONN__FULL);
             client.close();
         }
     }
@@ -276,43 +253,40 @@ public class GameServer implements Runnable {
     /**
      * Updates the player list and broadcasts the new list to every client
      */
-    private void propagateLobbyUpdate(LobbyGameContent lobby) {
+    private void propagateLobbyUpdate(LobbyGameContent lobbyUi) {
         LOG.info("Propagating update for lobby player list");
-        lobby.clearPlayers();
+        lobbyUi.clearPlayers();
 
-        lobby.addPlayer(GameHandler.getUserConfig().getName(), true); // host
-        if (guest != null) lobby.addPlayer(guest.name, false); // guest
+        lobbyUi.addPlayer(GameHandler.getUserConfig().getName(), true); // host
+        if (guest != null) lobbyUi.addPlayer(guest.name, false); // guest
 
         // get the players on each team and send them to the client
-        var dat = PlayerProto.Lobby.newBuilder()
-                                   .setName(lobby.getRoomName())
-                                   .setHost(ProtoBuilder.player(GameHandler.getUserConfig().getName()));
+        PlayerProto.Lobby.Builder lobbyData = PlayerProto.Lobby
+                .newBuilder()
+                .setName(lobbyUi.getRoomName())
+                .setHost(ProtoBuilder.player(GameHandler.getUserConfig().getName()));
 
         // only set guest if it exists
-        if (guest != null) dat.setGuest(ProtoBuilder.player(guest.name));
-
-        broadcast(new GamePacket(GamePacket.Type.SRV_UPDATE_PLAYERLIST, dat.build()));
+        if (guest != null) {
+            lobbyData.setGuest(ProtoBuilder.player(guest.name));
+            guest.out.send(PACKETS.encode(PacketType.SRV_UPDATE_PLAYERLIST, lobbyData.build()));
+        }
     }
 
     /**
-     * Without checking who, this broadcasts the same packet to all registered clients.
-     *
-     * @param pkt the packet to broadcast
-     */
-    public void broadcast(GamePacket pkt) {
-        if (guest != null) guest.out.send(pkt);
-    }
-
-    /**
-     * Starts the game for the server: broadcasts the level to connected client(s) and sets the
-     * {@link GameScene}.
+     * Starts the game for the server: broadcasts the level to connected client(s) and sets the {@link GameScene}.
      */
     public void startGame() {
-        LevelProto.LevelData level = Levels.LEVEL_1; // XXX: hardcode level for server
-        broadcast(new GamePacket(GamePacket.Type.SRV_GAME_STARTING, level));
+        LevelProto.LevelData level = Levels.LEVEL_1; // TODO: hardcode level for server, prolly not best practice
+        guest.out.send(PACKETS.encode(PacketType.SRV_GAME_STARTING, level));
         game.setInMenu(false);
 
         uiDispatcher.execute(() -> game.setScene(new DynamicLevelScene(level)));
+    }
+
+    public <T> void sendToClient(@NonNull PacketType type, @Nullable T data) {
+        if (guest ==  null) return;
+        guest.out.send(PACKETS.encode(type, data));
     }
 
     /**
