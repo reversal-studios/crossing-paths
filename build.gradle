@@ -11,10 +11,6 @@ plugins {
 group 'com.logandhillon'
 version '1.0.0'
 
-repositories {
-    mavenCentral()
-}
-
 ext {
     junitVersion = '5.10.0'
 }
@@ -63,8 +59,8 @@ dependencies {
 
     implementation('org.jspecify:jspecify:1.0.1')
 
-    implementation('com.logandhillon:logangamelib:0.10.1')
-    implementation('com.logandhillon:logangamelib-javafx:0.10.1')
+    implementation('com.github.logandhillon.logangamelib:logangamelib:0.10.3')
+    implementation('com.github.logandhillon.logangamelib:logangamelib-javafx:0.10.3')
 }
 
 protobuf {
