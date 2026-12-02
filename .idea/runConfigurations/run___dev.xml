@@ -1,9 +1,9 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="run; debug mode" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="run : dev" type="GradleRunConfiguration" factoryName="Gradle">
     <ExternalSystemSettings>
       <option name="env">
         <map>
-          <entry key="LGL_DEBUG_MODE" value="TRUE" />
+          <entry key="LGL_DEV_MODE" value="true" />
         </map>
       </option>
       <option name="executionName" />

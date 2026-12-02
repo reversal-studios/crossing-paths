@@ -1,9 +1,9 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="fptgame; clit" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="run : dev (client)" type="GradleRunConfiguration" factoryName="Gradle">
     <ExternalSystemSettings>
       <option name="env">
         <map>
-          <entry key="LGL_DEV_MDOE" value="true" />
+          <entry key="LGL_DEV_MODE" value="true" />
           <entry key="LGL_SAVE_FILE" value="cp-client" />
         </map>
       </option>

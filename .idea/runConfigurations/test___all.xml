@@ -1,11 +1,6 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="fptgame; srv" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="test : all" type="GradleRunConfiguration" factoryName="Gradle">
     <ExternalSystemSettings>
-      <option name="env">
-        <map>
-          <entry key="LGL_DEV_MDOE" value="true" />
-        </map>
-      </option>
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />
       <option name="externalSystemIdString" value="GRADLE" />
@@ -15,7 +10,7 @@
       </option>
       <option name="taskNames">
         <list>
-          <option value="runDev" />
+          <option value="test" />
         </list>
       </option>
       <option name="vmOptions" />
