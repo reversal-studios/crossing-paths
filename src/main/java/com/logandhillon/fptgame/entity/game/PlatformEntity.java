@@ -33,7 +33,7 @@ public class PlatformEntity extends LevelObject {
      * @param h       height of hitbox
      * @param color   (optional) color of platform: changes which player can interact with it.
      */
-    public PlatformEntity(AtlasTile texture, float x, float y, float w, float h, LevelProto.Color color) {
+    public PlatformEntity(SerializableAtlasTile texture, float x, float y, float w, float h, LevelProto.Color color) {
         super(x, y, w, h);
 
         if (w % OBJ_SCALE != 0 || h % OBJ_SCALE != 0)
@@ -43,7 +43,7 @@ public class PlatformEntity extends LevelObject {
         setColor(color);
     }
 
-    public PlatformEntity(AtlasTile texture, float x, float y, float w, float h) {
+    public PlatformEntity(SerializableAtlasTile texture, float x, float y, float w, float h) {
         this(texture, x, y, w, h, LevelProto.Color.NONE);
     }
 
@@ -105,7 +105,7 @@ public class PlatformEntity extends LevelObject {
 
     public static PlatformEntity load(LevelProto.LevelObject msg) {
         return new PlatformEntity(
-                AtlasTile.load(msg.getPlatform().getTexture()),
+                SerializableAtlasTile.load(msg.getPlatform().getTexture()),
                 msg.getX(),
                 msg.getY(),
                 msg.getPlatform().getW(),
