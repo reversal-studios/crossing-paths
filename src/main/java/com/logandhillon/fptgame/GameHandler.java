@@ -12,7 +12,7 @@ import com.logandhillon.fptgame.scene.menu.LobbyGameContent;
 import com.logandhillon.fptgame.scene.menu.MainMenuContent;
 import com.logandhillon.fptgame.scene.menu.MenuHandler;
 import com.logandhillon.logangamelib.api.platform.Window;
-import com.logandhillon.logangamelib.engine.FXGameHandler;
+import com.logandhillon.logangamelib.javafx.FXGameHandler;
 import com.logandhillon.logangamelib.engine.GameMeta;
 import com.logandhillon.logangamelib.scene.GameScene;
 import lombok.Getter;

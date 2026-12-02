@@ -1,6 +1,6 @@
 package com.logandhillon.fptgame.resource;
 
-import com.logandhillon.logangamelib.resource.FXFontResource;
+import com.logandhillon.logangamelib.javafx.FXFontResource;
 
 /**
  * Loads and manages all font families. The constants in this class are font families.
