@@ -28,20 +28,17 @@ tasks.withType(JavaCompile) {
 
 application {
     mainModule = 'com.logandhillon.fptgame'
-    mainClass = 'com.logandhillon.fptgame.GameHandler'
+    mainClass = 'com.logandhillon.fptgame.GameLauncher'
 }
 
 tasks.register('runDev') {
     group = 'application'
     description = 'Run the game in dev mode using ./run as the LGL base path'
 
-    // Ensure run/ exists
     def devBasePath = project.layout.projectDirectory.dir('run').asFile
-    devBasePath.mkdirs()
 
-    // If runDev is in the task graph, configure run BEFORE it executes
     gradle.taskGraph.whenReady { graph ->
-        if (graph.hasTask(tasks.named('run').get())) {
+        if (graph.hasTask(tasks.named('runDev').get())) {
             tasks.named('run', JavaExec).configure {
                 jvmArgs += "-DLGL_BASE_PATH=${devBasePath.absolutePath}"
             }
@@ -80,23 +77,12 @@ test {
     useJUnitPlatform()
 }
 
-// derive base path for game
-def lglBasePath
-if (org.gradle.internal.os.OperatingSystem.current().isMacOsX()) {
-    lglBasePath = '${user.home}/Library/Application Support/logangamelib/crossing-paths'
-} else if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
-    lglBasePath = '${env:APPDATA}/logangamelib/crossing-paths'
-} else {
-    lglBasePath = '${user.home}/.config/logangamelib/crossing-paths'
-}
-
 jlink {
     imageZip = project.file("${buildDir}/distributions/app-${javafx.platform.classifier}.zip")
     options = ['--strip-debug', '--compress', '2', '--no-header-files', '--no-man-pages']
 
     launcher {
         name = 'crossing-paths'
-        jvmArgs = ["-DLGL_BASE_PATH=${lglBasePath}"]
     }
 
 
